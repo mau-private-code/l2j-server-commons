@@ -18,63 +18,68 @@
  */
 package com.l2jserver.commons.database;
 
+import static java.util.concurrent.TimeUnit.MINUTES;
+import static java.util.concurrent.TimeUnit.SECONDS;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+
+import javax.sql.DataSource;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jserver.commons.database.pool.impl.ApacheDBCPPooledConnectionFactory;
-import com.l2jserver.commons.database.pool.impl.BoneCPPooledConnectionFactory;
-import com.l2jserver.commons.database.pool.impl.C3P0PooledConnectionFactory;
-import com.l2jserver.commons.database.pool.impl.HikariCPPooledConnectionFactory;
-import com.l2jserver.commons.database.pool.impl.PooledConnectionFactory;
-import com.l2jserver.commons.database.pool.impl.ViburDBCPPooledConnectionFactory;
+import com.zaxxer.hikari.HikariDataSource;
 
 /**
  * Connection Factory implementation.
  * @author Zoey76
- * @version 2.6.1.0
+ * @version 2.6.5.0
  */
 public class ConnectionFactory {
 	
 	private static final Logger LOG = LoggerFactory.getLogger(ConnectionFactory.class);
 	
-	private final PooledConnectionFactory pooledConnectionFactory;
+	private static final int MAX_LIFETIME = 10;
+	
+	private final HikariDataSource dataSource;
 	
 	private ConnectionFactory(Builder builder) {
-		String url = builder.url;
-		String user = builder.user;
-		String password = builder.password;
-		String driver = builder.driver;
-		int maxPoolSize = builder.maxPoolSize;
-		int maxIdleTime = builder.maxIdleTime;
-		
-		switch (builder.connectionPool) {
-			default:
-			case "HikariCP": {
-				pooledConnectionFactory = new HikariCPPooledConnectionFactory(driver, url, user, password, maxPoolSize, maxIdleTime);
-				break;
-			}
-			case "C3P0": {
-				pooledConnectionFactory = new C3P0PooledConnectionFactory(driver, url, user, password, maxPoolSize, maxIdleTime);
-				break;
-			}
-			case "BoneCP": {
-				pooledConnectionFactory = new BoneCPPooledConnectionFactory(driver, url, user, password, maxPoolSize, maxIdleTime);
-				break;
-			}
-			case "ApacheDBCP": {
-				pooledConnectionFactory = new ApacheDBCPPooledConnectionFactory(driver, url, user, password, maxPoolSize, maxIdleTime);
-				break;
-			}
-			case "ViburDBCP": {
-				pooledConnectionFactory = new ViburDBCPPooledConnectionFactory(driver, url, user, password, maxPoolSize, maxIdleTime);
-				break;
-			}
-		}
-		LOG.info("Using {} connection pool.", pooledConnectionFactory.getClass().getSimpleName().replace("PooledConnectionFactory", ""));
+		dataSource = new HikariDataSource();
+		dataSource.setJdbcUrl(builder.url);
+		dataSource.setUsername(builder.user);
+		dataSource.setPassword(builder.password);
+		dataSource.setMaximumPoolSize(builder.maxPoolSize);
+		dataSource.setIdleTimeout(SECONDS.toMillis(builder.maxIdleTime));
+		dataSource.setMaxLifetime(MINUTES.toMillis(MAX_LIFETIME));
 	}
 	
-	public static PooledConnectionFactory getInstance() {
-		return Builder.INSTANCE.pooledConnectionFactory;
+	public static ConnectionFactory getInstance() {
+		return Builder.INSTANCE;
+	}
+	
+	public DataSource getDataSource() {
+		return dataSource;
+	}
+	
+	public Connection getConnection() {
+		Connection con = null;
+		while (con == null) {
+			try {
+				con = getDataSource().getConnection();
+			} catch (SQLException ex) {
+				LOG.warn("Unable to get a connection!", ex);
+			}
+		}
+		return con;
+	}
+	
+	public void close() {
+		try {
+			dataSource.close();
+		} catch (Exception e) {
+			LOG.warn("There has been a problem closing the data source!", e);
+		}
 	}
 	
 	public static Builder builder() {
@@ -84,20 +89,13 @@ public class ConnectionFactory {
 	public static final class Builder {
 		protected static volatile ConnectionFactory INSTANCE;
 		
-		private String connectionPool;
 		private String url;
 		private String user;
 		private String password;
-		private String driver;
 		private int maxPoolSize;
 		private int maxIdleTime;
 		
 		private Builder() {
-		}
-		
-		public Builder withConnectionPool(String connectionPool) {
-			this.connectionPool = connectionPool;
-			return this;
 		}
 		
 		public Builder withUrl(String url) {
@@ -112,11 +110,6 @@ public class ConnectionFactory {
 		
 		public Builder withPassword(String password) {
 			this.password = password;
-			return this;
-		}
-		
-		public Builder withDriver(String driver) {
-			this.driver = driver;
 			return this;
 		}
 		
