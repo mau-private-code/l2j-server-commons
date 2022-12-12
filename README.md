@@ -11,10 +11,8 @@ Links
 
 - [Forums](http://www.l2jserver.com/forum/)
 
-- [Live Support](https://gitter.im/L2J/L2J_Server)
+- [Discord](https://discord.gg/AzHh7e2Sej)
 
-- [Downloads](http://www.l2jserver.com/#downloads)
-
-- [Documentation](https://bitbucket.org/l2jserver/l2j_server/wiki)
+- [Trello](https://trello.com/b/qjLoH966)
 
 - [@l2jserver](https://twitter.com/l2jserver)
