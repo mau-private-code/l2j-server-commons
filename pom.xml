@@ -2,26 +2,26 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>com.l2jserver</groupId>
 	<artifactId>l2j-server-commons</artifactId>
-	<version>2.6.5.0</version>
+	<version>2.6.6.0</version>
 	<name>L2J Server - Commons</name>
 	<description>L2J Commons is a library used by login and game server implementations.</description>
 	<url>https://bitbucket.org/l2jserver/l2j-server-commons/</url>
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-		<maven.compiler.source>16</maven.compiler.source>
-		<maven.compiler.target>16</maven.compiler.target>
-		<slf4j.version>1.7.31</slf4j.version>
-		<mariadb-java-client.version>2.7.3</mariadb-java-client.version>
-		<HikariCP.version>4.0.3</HikariCP.version>
+		<maven.compiler.source>17</maven.compiler.source>
+		<maven.compiler.target>17</maven.compiler.target>
+		<slf4j.version>2.0.6</slf4j.version>
+		<mariadb-java-client.version>3.1.2</mariadb-java-client.version>
+		<HikariCP.version>5.0.1</HikariCP.version>
 		<weupnp.version>0.1.4</weupnp.version>
 		<javax.mail-api.version>1.6.2</javax.mail-api.version>
 		<!-- L2J -->
 		<l2j-server-mmocore.version>2.6.3.0</l2j-server-mmocore.version>
 		<!-- Test -->
-		<junit-jupiter.version>5.7.2</junit-jupiter.version>
+		<junit-jupiter.version>5.9.2</junit-jupiter.version>
 		<!-- Plugins -->
-		<maven-surefire-plugin.version>2.22.2</maven-surefire-plugin.version>
+		<maven-surefire-plugin.version>3.0.0-M8</maven-surefire-plugin.version>
 	</properties>
 	<licenses>
 		<license>
@@ -68,6 +68,12 @@
 			<groupId>org.mariadb.jdbc</groupId>
 			<artifactId>mariadb-java-client</artifactId>
 			<version>${mariadb-java-client.version}</version>
+			<exclusions>
+				<exclusion>
+					<groupId>com.github.waffle</groupId>
+					<artifactId>waffle-jna</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>com.zaxxer</groupId>
