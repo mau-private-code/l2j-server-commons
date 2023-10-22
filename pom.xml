@@ -2,7 +2,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>com.l2jserver</groupId>
 	<artifactId>l2j-server-commons</artifactId>
-	<version>2.6.6.3</version>
+	<version>2.6.6.4</version>
 	<name>L2J Server - Commons</name>
 	<description>L2J Commons is a library used by login and game server implementations.</description>
 	<url>https://bitbucket.org/l2jserver/l2j-server-commons/</url>
@@ -11,16 +11,17 @@
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<maven.compiler.source>17</maven.compiler.source>
 		<maven.compiler.target>17</maven.compiler.target>
-		<slf4j.version>2.0.7</slf4j.version>
-		<mariadb-java-client.version>3.1.4</mariadb-java-client.version>
+		<slf4j.version>2.0.9</slf4j.version>
+		<mariadb-java-client.version>3.2.0</mariadb-java-client.version>
 		<HikariCP.version>5.0.1</HikariCP.version>
 		<weupnp.version>0.1.4</weupnp.version>
 		<!-- L2J -->
 		<l2j-server-mmocore.version>2.6.4.0</l2j-server-mmocore.version>
 		<!-- Test -->
-		<junit-jupiter.version>5.9.3</junit-jupiter.version>
+		<junit-jupiter.version>5.10.0</junit-jupiter.version>
 		<!-- Plugins -->
-		<maven-surefire-plugin.version>3.1.0</maven-surefire-plugin.version>
+		<dependency-check-maven.version>8.4.1</dependency-check-maven.version>
+		<maven-surefire-plugin.version>3.1.2</maven-surefire-plugin.version>
 	</properties>
 	<licenses>
 		<license>
@@ -116,6 +117,21 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<version>${maven-surefire-plugin.version}</version>
+			</plugin>
+			<plugin>
+				<groupId>org.owasp</groupId>
+				<artifactId>dependency-check-maven</artifactId>
+				<version>${dependency-check-maven.version}</version>
+				<configuration>
+					<failBuildOnCVSS>4</failBuildOnCVSS>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>
