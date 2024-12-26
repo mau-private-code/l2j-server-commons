@@ -24,19 +24,25 @@ package com.l2jserver.commons.security.crypt;
  * packets exchanged between the following partners:<br>
  * Login Server <-> Game Client<br>
  * Login Server <-> Game Server<br>
- * Also a static method is provided for the initial xor encryption between Login Server <-> Game Client.
+ * Also, a static method is provided for the initial xor encryption between Login Server <-> Game Client.
  */
 public final class NewCrypt {
 	private final BlowfishEngine _cipher;
 	
 	/**
-	 * @param blowfishKey
+	 * Initializes a new instance with the specified Blowfish key.
+	 * @param blowfishKey the key to initialize the Blowfish cipher
 	 */
 	public NewCrypt(byte[] blowfishKey) {
 		_cipher = new BlowfishEngine();
 		_cipher.init(blowfishKey);
 	}
 	
+	/**
+	 * Initializes a new instance using a key provided as a string.
+	 * @param key the encryption key as a {@code String}
+	 * @see #NewCrypt(byte[])
+	 */
 	public NewCrypt(String key) {
 		this(key.getBytes());
 	}
@@ -51,7 +57,7 @@ public final class NewCrypt {
 	}
 	
 	/**
-	 * Method to verify the checksum of a packet received by login server from game client.<br>
+	 * Method to verify the checksum of a packet received by login server from the game client.<br>
 	 * This is also used for game server <-> login server communication.
 	 * @param raw data array to be verified
 	 * @param offset at which offset to start verifying
@@ -59,7 +65,7 @@ public final class NewCrypt {
 	 * @return true if the checksum of the data is valid, false otherwise
 	 */
 	public static boolean verifyChecksum(final byte[] raw, final int offset, final int size) {
-		// check if size is multiple of 4 and if there is more then only the checksum
+		// check if the size is multiple of 4 and if there is more than only the checksum
 		if (((size & 3) != 0) || (size <= 4)) {
 			return false;
 		}
@@ -127,8 +133,8 @@ public final class NewCrypt {
 	}
 	
 	/**
-	 * Packet is first XOR encoded with <code>key</code> then, the last 4 bytes are overwritten with the the XOR "key".<br>
-	 * Thus this assume that there is enough room for the key to fit without overwriting data.
+	 * Packet is first XOR encoded with <code>key</code> then, the last 4 bytes are overwritten with the XOR "key".<br>
+	 * Thus, this assumes that there is enough room for the key to fit without overwriting data.
 	 * @param raw The raw bytes to be encrypted
 	 * @param key The 4 bytes (int) XOR key
 	 */
@@ -137,8 +143,8 @@ public final class NewCrypt {
 	}
 	
 	/**
-	 * Packet is first XOR encoded with <code>key</code> then, the last 4 bytes are overwritten with the the XOR "key".<br>
-	 * Thus this assume that there is enough room for the key to fit without overwriting data.
+	 * Packet is first XOR encoded with <code>key</code> then, the last 4 bytes are overwritten with the XOR "key".<br>
+	 * Thus, this assumes that there is enough room for the key to fit without overwriting data.
 	 * @param raw The raw bytes to be encrypted
 	 * @param offset The beginning of the data to be encrypted
 	 * @param size Length of the data to be encrypted

@@ -18,21 +18,24 @@
  */
 package com.l2jserver.commons.util;
 
+import java.io.Serial;
 import java.security.SecureRandom;
 import java.util.Random;
 
 /**
+ * Random.
  * @author Forsaiken
  */
 public final class Rnd {
 	/**
 	 * This class extends {@link java.util.Random} but do not compare and store atomically.<br>
-	 * Instead it`s using a simple volatile flag to ensure reading and storing the whole 64bit seed chunk.<br>
-	 * This implementation is much faster on parallel access, but may generate the same seed for 2 threads.
+	 * Instead, it's using a simple volatile flag to ensure reading and storing the whole 64bit seed chunk.<br>
+	 * This implementation is much faster on parallel access, but may generate the same seed for two threads.
 	 * @author Forsaiken
 	 * @see java.util.Random
 	 */
 	public static final class NonAtomicRandom extends Random {
+		@Serial
 		private static final long serialVersionUID = 1L;
 		private volatile long _seed;
 		
@@ -61,7 +64,7 @@ public final class Rnd {
 	protected static final class RandomContainer {
 		private final Random _random;
 		
-		protected RandomContainer(final Random random) {
+		private RandomContainer(final Random random) {
 			_random = random;
 		}
 		
@@ -189,7 +192,7 @@ public final class Rnd {
 		
 		/**
 		 * Like {@link RandomType#UNSECURE_ATOMIC}.<br>
-		 * Each thread has it`s own random instance.<br>
+		 * Each thread has its own random instance.<br>
 		 * Provides best parallel access speed.
 		 * @see ThreadLocalRandom
 		 */
@@ -205,9 +208,9 @@ public final class Rnd {
 	
 	/**
 	 * This class extends {@link java.util.Random} but do not compare and store atomically.<br>
-	 * Instead it`s using thread local ensure reading and storing the whole 64bit seed chunk.<br>
-	 * This implementation is the fastest, never generates the same seed for 2 threads.<br>
-	 * Each thread has it`s own random instance.
+	 * Instead, it's using thread local ensure reading and storing the whole 64bit seed chunk.<br>
+	 * This implementation is the fastest, never generates the same seed for two threads.<br>
+	 * Each thread has its own random instance.
 	 * @author Forsaiken
 	 * @see java.util.Random
 	 */
@@ -228,25 +231,16 @@ public final class Rnd {
 			}
 		}
 		
+		@Serial
 		private static final long serialVersionUID = 1L;
 		private final ThreadLocal<Seed> _seedLocal;
 		
 		public ThreadLocalRandom() {
-			_seedLocal = new ThreadLocal<>() {
-				@Override
-				public final Seed initialValue() {
-					return new Seed(++SEED_UNIQUIFIER + System.nanoTime());
-				}
-			};
+			_seedLocal = ThreadLocal.withInitial(() -> new Seed(++SEED_UNIQUIFIER + System.nanoTime()));
 		}
 		
 		public ThreadLocalRandom(final long seed) {
-			_seedLocal = new ThreadLocal<>() {
-				@Override
-				public final Seed initialValue() {
-					return new Seed(seed);
-				}
-			};
+			_seedLocal = ThreadLocal.withInitial(() -> new Seed(seed));
 		}
 		
 		@Override
@@ -270,7 +264,7 @@ public final class Rnd {
 	
 	private static final RandomContainer rnd = newInstance(RandomType.UNSECURE_THREAD_LOCAL);
 	
-	protected static volatile long SEED_UNIQUIFIER = 8682522807148012L;
+	private static volatile long SEED_UNIQUIFIER = 8682522807148012L;
 	
 	public static Random directRandom() {
 		return rnd.directRandom();
@@ -315,21 +309,12 @@ public final class Rnd {
 	}
 	
 	public static RandomContainer newInstance(final RandomType type) {
-		switch (type) {
-			case UNSECURE_ATOMIC:
-				return new RandomContainer(new Random());
-			
-			case UNSECURE_VOLATILE:
-				return new RandomContainer(new NonAtomicRandom());
-			
-			case UNSECURE_THREAD_LOCAL:
-				return new RandomContainer(new ThreadLocalRandom());
-			
-			case SECURE:
-				return new RandomContainer(new SecureRandom());
-		}
-		
-		throw new IllegalArgumentException();
+		return switch (type) {
+			case UNSECURE_ATOMIC -> new RandomContainer(new Random());
+			case UNSECURE_VOLATILE -> new RandomContainer(new NonAtomicRandom());
+			case UNSECURE_THREAD_LOCAL -> new RandomContainer(new ThreadLocalRandom());
+			case SECURE -> new RandomContainer(new SecureRandom());
+		};
 	}
 	
 	/**

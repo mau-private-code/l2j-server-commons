@@ -113,9 +113,9 @@ public final class Util {
 	}
 	
 	/**
-	 * Method to generate a random sequence of bytes returned as byte array
+	 * Method to generate a random sequence of bytes returned as a byte array
 	 * @param size number of random bytes to generate
-	 * @return byte array with sequence of random bytes
+	 * @return byte array with a sequence of random bytes
 	 */
 	public static byte[] generateHex(int size) {
 		byte[] array = new byte[size];
@@ -173,9 +173,9 @@ public final class Util {
 	
 	/**
 	 * Gets the next or same closest date from the specified days in {@code daysOfWeek Array} at specified {@code hour} and {@code min}.
-	 * @param daysOfWeek the days of week
+	 * @param daysOfWeek the days of the week
 	 * @param hour the hour
-	 * @param min the min
+	 * @param min the minute
 	 * @return the next or same date from the days of week at specified time
 	 * @throws IllegalArgumentException if the {@code daysOfWeek Array} is empty.
 	 */
@@ -185,9 +185,9 @@ public final class Util {
 	
 	/**
 	 * Gets the next or same closest date from the specified days in {@code daysOfWeek List} at specified {@code hour} and {@code min}.
-	 * @param daysOfWeek the days of week
+	 * @param daysOfWeek the days of the week
 	 * @param hour the hour
-	 * @param min the min
+	 * @param min the minute
 	 * @return the next or same date from the days of week at specified time
 	 * @throws IllegalArgumentException if the {@code daysOfWeek List} is empty.
 	 */
@@ -204,19 +204,19 @@ public final class Util {
 			.map(d -> dateNowWithDifferentTime.with(TemporalAdjusters.nextOrSame(d)))
 			.filter(d -> d.isAfter(dateNow))
 			.min(Comparator.naturalOrder())
-			.orElse(dateNowWithDifferentTime.with(TemporalAdjusters.next(daysOfWeek.get(0))));
+			.orElse(dateNowWithDifferentTime.with(TemporalAdjusters.next(daysOfWeek.getFirst())));
 		// @formatter:on
 	}
 	
 	/**
-	 * This method translates map to function
+	 * This method translates a map to function
 	 * @param <K> key type of the map and argument of the function
 	 * @param <V> value type of the map and return type of the function
 	 * @param map the input map
 	 * @return a function which returns map.get(arg)
 	 */
 	public static <K, V> Function<K, V> mapToFunction(Map<K, V> map) {
-		return key -> map.get(key);
+		return map::get;
 	}
 	
 	/**

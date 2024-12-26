@@ -2,7 +2,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>com.l2jserver</groupId>
 	<artifactId>l2j-server-commons</artifactId>
-	<version>2.6.8.0</version>
+	<version>2.6.8.1</version>
 	<name>L2J Server - Commons</name>
 	<description>L2J Commons is a library used by login and game server implementations.</description>
 	<url>https://bitbucket.org/l2jserver/l2j-server-commons/</url>
@@ -15,15 +15,15 @@
 		<l2j-server-mmocore.version>2.6.5.0</l2j-server-mmocore.version>
 		<!-- External -->
 		<slf4j.version>2.0.16</slf4j.version>
-		<mariadb-java-client.version>3.5.0</mariadb-java-client.version>
-		<HikariCP.version>6.0.0</HikariCP.version>
+		<mariadb-java-client.version>3.5.1</mariadb-java-client.version>
+		<HikariCP.version>6.2.1</HikariCP.version>
 		<weupnp.version>0.1.4</weupnp.version>
 		<!-- Test -->
-		<junit-jupiter.version>5.11.3</junit-jupiter.version>
+		<junit-jupiter.version>5.11.4</junit-jupiter.version>
 		<!-- Plugins -->
 		<dependency-check-maven.level>8</dependency-check-maven.level>
-		<dependency-check-maven.version>10.0.4</dependency-check-maven.version>
-		<maven-surefire-plugin.version>3.5.1</maven-surefire-plugin.version>
+		<dependency-check-maven.version>11.1.1</dependency-check-maven.version>
+		<maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
 	</properties>
 	<licenses>
 		<license>
